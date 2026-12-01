@@ -1,0 +1,93 @@
+erDiagram
+    GEOGRAPHY ||--o{ CUSTOMERS : "geo_id"
+    GEOGRAPHY ||--o{ ORDERS : "geo_id (entrega)"
+    CUSTOMERS ||--o{ ORDERS : "customer_id"
+    CATEGORIES ||--o{ CATEGORIES : "parent_category_id"
+    CATEGORIES ||--o{ PRODUCTS : "category_id"
+    SUPPLIERS ||--o{ PRODUCTS : "supplier_id"
+    ORDERS ||--|{ ORDER_ITEMS : "order_id"
+    PRODUCTS ||--o{ ORDER_ITEMS : "product_id"
+    ORDERS ||--o{ PAYMENTS : "order_id"
+    ORDERS ||--o| SHIPMENTS : "order_id (UNIQUE)"
+    ORDERS ||--o{ RETURNS : "order_id"
+    ORDER_ITEMS ||--o| RETURNS : "order_item_id (UNIQUE)"
+
+    GEOGRAPHY {
+        varchar geo_id PK
+        char country_code
+        varchar region_name
+        varchar city_name
+        boolean is_island
+    }
+    CUSTOMERS {
+        varchar customer_id PK
+        varchar email UK
+        varchar customer_segment
+        date registration_date
+        varchar geo_id FK
+        varchar preferred_channel
+    }
+    SUPPLIERS {
+        varchar supplier_id PK
+        varchar supplier_name
+        int lead_time_days
+        numeric reliability_score
+        boolean is_stub
+    }
+    CATEGORIES {
+        varchar category_id PK
+        varchar category_name
+        varchar parent_category_id FK
+        numeric target_margin_pct
+    }
+    PRODUCTS {
+        varchar product_id PK
+        varchar sku UK
+        varchar category_id FK
+        varchar supplier_id FK
+        numeric unit_cost
+        numeric list_price
+    }
+    ORDERS {
+        varchar order_id PK
+        varchar customer_id FK
+        varchar geo_id FK
+        date order_date
+        varchar order_status
+        varchar channel
+        numeric discount_pct
+        numeric order_total_reported
+        boolean is_in_case_period
+        boolean is_date_reliable
+    }
+    ORDER_ITEMS {
+        varchar order_item_id PK
+        varchar order_id FK
+        varchar product_id FK
+        int quantity
+        numeric unit_price
+        numeric line_total_clean
+        boolean is_valid_line
+    }
+    PAYMENTS {
+        varchar payment_id PK
+        varchar order_id FK
+        date payment_date
+        varchar payment_method
+        varchar payment_status
+        numeric amount
+    }
+    SHIPMENTS {
+        varchar shipment_id PK
+        varchar order_id FK
+        varchar carrier
+        varchar shipment_status
+        int delivery_days
+    }
+    RETURNS {
+        varchar return_id PK
+        varchar order_id FK
+        varchar order_item_id FK
+        varchar return_reason
+        numeric refund_amount
+    }
